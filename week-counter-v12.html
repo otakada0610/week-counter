@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>週カウンター v1.2（超シンプル）</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:16px;line-height:1.6}
+  h1{font-size:18px;margin:0 0 8px 0}
+  .warn{background:#fff3cd;border:1px solid #ffeeba;padding:10px;border-radius:8px;margin-bottom:10px}
+  label{display:block;margin:6px 0}
+  input,select,button{font-size:16px;padding:6px 8px}
+  .out{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
+  .err{color:#b91c1c;font-weight:700;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>週カウンター v1.2（超シンプル）</h1>
+<div class="warn">
+  iPhone / iPad の「ファイル」アプリのプレビューでは <b>JavaScript が実行されません</b>。<br>
+  必ず <b>Safari</b> で開いてください：<br>
+  ① 右上の共有アイコン → ②「Safari で開く」 または 「共有」→「Safari で開く」
+</div>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+  <button id="check">動作チェック</button>
+  <small>（押すと “OK” と出ればJSが動いています）</small>
+</div>
+<div id="checkResult"></div>
+
+<label>開始日 <input type="date" id="start"></label>
+<label>終了日 <input type="date" id="end"></label>
+<label>丸め
+  <select id="rounding">
+    <option value="decimal">端数あり（小数）</option>
+    <option value="floor">切り捨て</option>
+    <option value="round">四捨五入</option>
+    <option value="ceil">切り上げ</option>
+  </select>
+</label>
+<label><input type="checkbox" id="inclusive" checked> 両端を含める</label>
+
+<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+  <button id="calc">計算</button>
+  <button id="today">今日〜今日</button>
+</div>
+
+<div id="err" class="err"></div>
+
+<div id="out" class="out" style="display:none">
+  <div><b>日数:</b> <span id="days">-</span></div>
+  <div><b>週数(7日=1週):</b> <span id="weeks">-</span></div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const ms = 86400000;
+  function parseDate(v){
+    if(!v) return null;
+    const d = new Date(v + 'T00:00:00');
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12,0,0,0);
+  }
+  function todayStr(){
+    const t=new Date(); const y=t.getFullYear(), m=String(t.getMonth()+1).padStart(2,'0'), d=String(t.getDate()).padStart(2,'0');
+    return `${y}-${m}-${d}`;
+  }
+  function calc(){
+    try{
+      $('err').textContent='';
+      const s0 = parseDate($('start').value);
+      const e0 = parseDate($('end').value);
+      if(!s0 || !e0){ $('err').textContent='開始日と終了日を入力してください。'; return; }
+      let s=s0, e=e0; if(e<s){ const t=s; s=e; e=t; }
+      const days = (e - s)/ms + ($('inclusive').checked?1:0);
+      $('days').textContent = days.toFixed(3).replace(/\.?0+$/,'');
+      const w = days/7;
+      const r = $('rounding').value;
+      let out;
+      if(r==='decimal') out = w.toFixed(3).replace(/\.?0+$/,'');
+      else if(r==='floor') out = Math.floor(w).toString();
+      else if(r==='ceil') out = Math.ceil(w).toString();
+      else out = Math.round(w).toString();
+      $('weeks').textContent = out;
+      $('out').style.display='';
+    }catch(err){
+      $('err').textContent = 'エラー: ' + err.message;
+      console.error(err);
+    }
+  }
+  $('calc').addEventListener('click', calc);
+  $('today').addEventListener('click', ()=>{
+    const t=todayStr(); $('start').value=t; $('end').value=t;
+  });
+  $('check').addEventListener('click', ()=>{
+    alert('OK');
+    $('checkResult').textContent = '✔ JavaScript 実行OK（このページは正常に動作できます）';
+  });
+  // 初期化
+  $('today').click();
+})();
+</script>
+</body>
+</html>
