@@ -1,56 +1,129 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>週カウンター v1.2（超シンプル）</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>週カウンター v1.3</title>
+<meta name="theme-color" content="#0ea5e9" />
 <style>
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:16px;line-height:1.6}
-  h1{font-size:18px;margin:0 0 8px 0}
-  .warn{background:#fff3cd;border:1px solid #ffeeba;padding:10px;border-radius:8px;margin-bottom:10px}
-  label{display:block;margin:6px 0}
-  input,select,button{font-size:16px;padding:6px 8px}
-  .out{border:1px solid #ddd;border-radius:8px;padding:10px;margin-top:10px;background:#fafafa}
-  .err{color:#b91c1c;font-weight:700;margin-top:6px}
+  :root{
+    --bg: #0b1220;
+    --card: #0f172a;
+    --card-fore:#e5e7eb;
+    --muted:#94a3b8;
+    --brand:#0ea5e9;
+    --brand-2:#22d3ee;
+    --ring: rgba(34,211,238,.35);
+  }
+  @media (prefers-color-scheme: light) {
+    :root{
+      --bg:#f8fafc; --card:#ffffff; --card-fore:#0f172a; --muted:#475569; --ring: rgba(14,165,233,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    color:var(--card-fore);
+    background: radial-gradient(1200px 800px at 10% -10%, rgba(34,211,238,.15), transparent 40%),
+               radial-gradient(1200px 800px at 90% -20%, rgba(14,165,233,.18), transparent 42%),
+               var(--bg);
+    line-height:1.6; letter-spacing:.2px;
+    display:grid; place-items:center; padding:24px;
+  }
+  .container{width:100%; max-width:820px}
+  .hero{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .logo{width:42px; height:42px; display:grid; place-items:center; border-radius:12px; color:white;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    box-shadow: 0 10px 30px rgba(14,165,233,.35);
+    font-weight:800; letter-spacing:.5px}
+  h1{margin:0; font-size:22px}
+  .subtitle{margin:2px 0 0; color:var(--muted); font-size:14px}
+  .card{background: var(--card); border: 1px solid rgba(148,163,184,.15);
+    border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(2,6,23,.25)}
+  .row{display:flex; flex-wrap:wrap; gap:12px}
+  label{font-size:13px; color:var(--muted)}
+  .ctl{display:flex; flex-direction:column; gap:6px; min-width:220px; flex:1}
+  input[type="date"], select{background:#0b1220; color:#e5e7eb; border:1px solid rgba(148,163,184,.35);
+    padding:10px 12px; border-radius:12px; outline:none}
+  @media (prefers-color-scheme: light){input[type="date"], select{ background:#ffffff; color:#0f172a }}
+  input[type="date"]:focus, select:focus{ box-shadow: 0 0 0 4px var(--ring); border-color: var(--brand) }
+  .checkline{display:flex; align-items:center; gap:8px; margin-top:6px; color:var(--muted)}
+  .actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+  .btn{appearance:none; border:none; cursor:pointer; font-weight:700; padding:10px 14px; border-radius:12px; transition: transform .06s ease, filter .15s ease}
+  .btn:active{ transform: translateY(1px) }
+  .btn-primary{color:white; background: linear-gradient(135deg, var(--brand), var(--brand-2)); box-shadow: 0 10px 24px rgba(14,165,233,.35)}
+  .btn-ghost{ color:var(--brand); background: transparent; border:1px solid rgba(14,165,233,.35) }
+  .grid{display:grid; grid-template-columns: 1fr; gap:12px}
+  @media (min-width: 700px){ .grid{ grid-template-columns: 1fr 1fr } }
+  .out{display:grid; gap:8px; padding:14px; border-radius:14px; margin-top:14px; background: rgba(2,6,23,.35); border:1px solid rgba(148,163,184,.2)}
+  .metric{display:flex; align-items:baseline; justify-content:space-between}
+  .metric .label{color:var(--muted); font-size:13px}
+  .metric .value{font-size:22px; font-weight:800}
+  .err{color:#ef4444; font-weight:800; margin-top:8px}
+  .footer{margin-top:14px; color:var(--muted); font-size:12px}
+  a{color:#7dd3fc; text-decoration:none}
+  a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<h1>週カウンター v1.2（超シンプル）</h1>
-<div class="warn">
-  iPhone / iPad の「ファイル」アプリのプレビューでは <b>JavaScript が実行されません</b>。<br>
-  必ず <b>Safari</b> で開いてください：<br>
-  ① 右上の共有アイコン → ②「Safari で開く」 または 「共有」→「Safari で開く」
-</div>
+  <div class="container">
+    <div class="hero">
+      <div class="logo">Wk</div>
+      <div>
+        <h1>週カウンター v1.3</h1>
+        <p class="subtitle">開始日と終了日を入れるだけ。7日=1週で換算、丸め方も選べます。</p>
+      </div>
+    </div>
 
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-  <button id="check">動作チェック</button>
-  <small>（押すと “OK” と出ればJSが動いています）</small>
-</div>
-<div id="checkResult"></div>
+    <div class="card">
+      <div class="grid">
+        <div class="ctl">
+          <label for="start">開始日</label>
+          <input id="start" type="date" />
+        </div>
+        <div class="ctl">
+          <label for="end">終了日</label>
+          <input id="end" type="date" />
+        </div>
+        <div class="ctl">
+          <label for="rounding">丸め</label>
+          <select id="rounding">
+            <option value="decimal">端数あり（小数）</option>
+            <option value="floor">切り捨て</option>
+            <option value="round">四捨五入</option>
+            <option value="ceil">切り上げ</option>
+          </select>
+        </div>
+        <div class="ctl">
+          <label>&nbsp;</label>
+          <div class="checkline">
+            <input type="checkbox" id="inclusive" checked />
+            <label for="inclusive">両端を含める</label>
+          </div>
+        </div>
+      </div>
 
-<label>開始日 <input type="date" id="start"></label>
-<label>終了日 <input type="date" id="end"></label>
-<label>丸め
-  <select id="rounding">
-    <option value="decimal">端数あり（小数）</option>
-    <option value="floor">切り捨て</option>
-    <option value="round">四捨五入</option>
-    <option value="ceil">切り上げ</option>
-  </select>
-</label>
-<label><input type="checkbox" id="inclusive" checked> 両端を含める</label>
+      <div class="actions">
+        <button id="calc" class="btn btn-primary" type="button">計算</button>
+      </div>
 
-<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-  <button id="calc">計算</button>
-  <button id="today">今日〜今日</button>
-</div>
+      <div id="err" class="err" role="alert"></div>
 
-<div id="err" class="err"></div>
+      <div id="out" class="out" style="display:none">
+        <div class="metric">
+          <span class="label"><b>日数</b></span>
+          <span id="days" class="value">-</span>
+        </div>
+        <div class="metric">
+          <span class="label"><b>週数（7日=1週）</b></span>
+          <span id="weeks" class="value">-</span>
+        </div>
+      </div>
 
-<div id="out" class="out" style="display:none">
-  <div><b>日数:</b> <span id="days">-</span></div>
-  <div><b>週数(7日=1週):</b> <span id="weeks">-</span></div>
-</div>
+      <div class="footer">© 2025 Week Counter. UI refreshed.</div>
+    </div>
+  </div>
 
 <script>
 (function(){
@@ -82,22 +155,15 @@
       else if(r==='ceil') out = Math.ceil(w).toString();
       else out = Math.round(w).toString();
       $('weeks').textContent = out;
-      $('out').style.display='';
+      $('out').style.display='grid';
     }catch(err){
       $('err').textContent = 'エラー: ' + err.message;
       console.error(err);
     }
   }
   $('calc').addEventListener('click', calc);
-  $('today').addEventListener('click', ()=>{
-    const t=todayStr(); $('start').value=t; $('end').value=t;
-  });
-  $('check').addEventListener('click', ()=>{
-    alert('OK');
-    $('checkResult').textContent = '✔ JavaScript 実行OK（このページは正常に動作できます）';
-  });
-  // 初期化
-  $('today').click();
+  document.addEventListener('keydown', (e)=>{ if(e.key==='Enter') calc(); });
+  const t=todayStr(); $('start').value=t; $('end').value=t;
 })();
 </script>
 </body>
